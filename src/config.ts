@@ -63,8 +63,8 @@ export const niches: Niche[] = [
         },
         image: '/demos/casa-alecrim.webp',
         alt: {
-          pt: 'Abertura do site da Casa Alecrim, um restaurante fictício',
-          en: 'Opening screen of the Casa Alecrim website, a fictional restaurant',
+          pt: 'Cardápio do site da Casa Alecrim, restaurante fictício: foto do prato, quadro de giz com preços e botões para montar o pedido',
+          en: 'Menu of the Casa Alecrim website, a fictional restaurant: dish photo, chalkboard with prices and buttons to build an order',
         },
         // PENDENTE: preencher depois do deploy do demo (etapa 4). Os botões só aparecem quando houver link.
         // live: 'https://demo-restaurante.vercel.app',
