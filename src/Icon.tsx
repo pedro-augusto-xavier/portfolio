@@ -69,6 +69,7 @@ const icons = {
   close: <path d="M6 6l12 12M18 6 6 18" />,
   plane: <path d="m22 2-7 20-4-9-9-4zM22 2 11 13" />,
   send: <path d="M5 12h14M13 6l6 6-6 6" />,
+  back: <path d="M19 12H5M11 6l-6 6 6 6" />,
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   out: <path d="M8 6h10v10M18 6 6 18" />,

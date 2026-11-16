@@ -24,8 +24,10 @@ export type Demo = {
   /** Print em public/demos/ (16:9, .webp). */
   image: string
   alt: Text
-  live: string
-  repo: string
+  /** Endereço do site no ar. Sem ele, o card aparece sem o botão "Ver ao vivo". */
+  live?: string
+  /** Repositório público. Sem ele, o card aparece sem o botão "Código". */
+  repo?: string
   stack: string[]
   /** Com isto preenchido, o demo também aparece em Destaques, na página principal. */
   highlight?: { problem: Text; result: Text }
@@ -64,9 +66,9 @@ export const niches: Niche[] = [
           pt: 'Abertura do site da Casa Alecrim, um restaurante fictício',
           en: 'Opening screen of the Casa Alecrim website, a fictional restaurant',
         },
-        // PROVISÓRIO: endereço previsto; troque pelo real depois do deploy do demo.
-        live: 'https://demo-restaurante.vercel.app',
-        repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
+        // PENDENTE: preencher depois do deploy do demo (etapa 4). Os botões só aparecem quando houver link.
+        // live: 'https://demo-restaurante.vercel.app',
+        // repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
         stack: ['React', 'TypeScript', 'Vercel Functions', 'PostgreSQL'],
         highlight: {
           problem: {

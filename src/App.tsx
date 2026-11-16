@@ -8,9 +8,10 @@ import {
   type ReactNode,
 } from 'react'
 import { Bot } from './Bot'
-import { contact, niches, projectLinks } from './config'
+import { contact, niches, projectLinks, type Demo } from './config'
 import { Icon, type IconName } from './Icon'
-import { dictionaries, htmlLang, langFromPath, langPath, type Dict, type Lang } from './i18n'
+import { dictionaries, htmlLang, langPath, type Dict, type Lang } from './i18n'
+import { pageMeta, pathFor, routeFromPath, type Route } from './pages'
 import casaPessoas from './assets/casa-pessoas.webp'
 import emporioInicio from './assets/emporio-inicio.webp'
 import foto from './assets/pedro.webp'
@@ -240,7 +241,7 @@ type ProjectProps = {
   copy: { title: string; kind: string; problem: string; result: string; body: string; note?: string; alt: string }
   image: string
   stack: string[]
-  repo: string
+  repo?: string
   site?: string
   /** Demonstração com dados fictícios: rótulo próprio e botão "Ver ao vivo". */
   demo?: boolean
@@ -283,20 +284,108 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site, demo }: Pro
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="project-links">
-          <External href={repo} className="button button-quiet" t={t}>
-            <Icon name="github" />
-            {t.work.code}
-          </External>
-          {site && (
-            <External href={site} className="button" t={t}>
-              {demo ? t.work.live : t.work.site}
-              <Icon name="out" />
-            </External>
-          )}
-        </p>
+        <ProjectLinks t={t} repo={repo} site={site} siteLabel={demo ? t.work.live : t.work.site} />
       </div>
     </article>
+  )
+}
+
+// Botões "Código" e "Ver site"/"Ver ao vivo"; cada um só aparece se houver link.
+function ProjectLinks({ t, repo, site, siteLabel }: { t: Dict; repo?: string; site?: string; siteLabel: string }) {
+  if (!repo && !site) return null
+  return (
+    <p className="project-links">
+      {repo && (
+        <External href={repo} className="button button-quiet" t={t}>
+          <Icon name="github" />
+          {t.work.code}
+        </External>
+      )}
+      {site && (
+        <External href={site} className="button" t={t}>
+          {siteLabel}
+          <Icon name="out" />
+        </External>
+      )}
+    </p>
+  )
+}
+
+function DemoCard({ t, lang, demo, level }: { t: Dict; lang: Lang; demo: Demo; level: 2 | 3 }) {
+  const Heading = level === 2 ? 'h2' : 'h3'
+  return (
+    <li className="card project demo-card" data-reveal>
+      <div className="project-image">
+        <img src={demo.image} alt={demo.alt[lang]} loading="lazy" decoding="async" />
+      </div>
+      <div className="project-text">
+        <Heading>{demo.name}</Heading>
+        <p className="project-kind">{demo.blurb[lang]}</p>
+        <ul className="tags">
+          {demo.stack.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <ProjectLinks t={t} repo={demo.repo} site={demo.live} siteLabel={t.work.live} />
+      </div>
+    </li>
+  )
+}
+
+// /demos lista todos os nichos; /demos/<nicho> mostra só um, para mandar direto ao cliente.
+function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
+  const niche = route.kind === 'niche' ? route.niche : null
+  const message = niche ? t.demos.whatsappNiche.replace('{nicho}', niche.name[lang]) : t.demos.whatsappAll
+  return (
+    <main id="conteudo" className="section demos-page">
+      <p className="demos-back">
+        <a href={niche ? pathFor(lang, { kind: 'demos' }) : langPath[lang]}>
+          <Icon name="back" />
+          {niche ? t.demos.all : t.demos.back}
+        </a>
+      </p>
+      <header className="section-head" data-reveal>
+        <h1>{niche ? niche.name[lang] : t.demos.heading}</h1>
+        <p>{niche ? niche.description[lang] : t.demos.lead}</p>
+      </header>
+
+      {niche ? (
+        <ul className="demo-grid">
+          {niche.demos.map((demo) => (
+            <DemoCard key={demo.name} t={t} lang={lang} demo={demo} level={2} />
+          ))}
+        </ul>
+      ) : (
+        niches.map((item) => (
+          <section key={item.slug.pt} className="demos-niche" aria-labelledby={`nicho-${item.slug[lang]}`}>
+            <div className="demos-niche-head" data-reveal>
+              <h2 id={`nicho-${item.slug[lang]}`}>
+                <a href={pathFor(lang, { kind: 'niche', niche: item })}>
+                  {item.name[lang]}
+                  <Icon name="send" />
+                </a>
+              </h2>
+              <p>{item.description[lang]}</p>
+            </div>
+            <ul className="demo-grid">
+              {item.demos.map((demo) => (
+                <DemoCard key={demo.name} t={t} lang={lang} demo={demo} level={3} />
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+
+      <aside className="card demos-cta" aria-labelledby="demos-cta" data-reveal>
+        <h2 id="demos-cta">{t.demos.ctaTitle}</h2>
+        <p>{t.demos.ctaText}</p>
+        <a href={whatsappUrl(message)} className="button button-big" target="_blank" rel="noopener noreferrer">
+          <Icon name="chat" />
+          {t.demos.ctaButton}
+          <span className="sr-only">{t.a11y.newTab}</span>
+        </a>
+      </aside>
+    </main>
   )
 }
 
@@ -313,8 +402,8 @@ function watchTheme(onChange: () => void) {
   return () => observer.disconnect()
 }
 
-export default function App({ initialLang }: { initialLang: Lang }) {
-  const [lang, setLang] = useState<Lang>(initialLang)
+export default function App({ initialPath }: { initialPath: string }) {
+  const [{ lang, route }, setPage] = useState(() => routeFromPath(initialPath))
   // O tema vive no data-theme do <html> (aplicado pelo script do index.html).
   // O HTML do build sai com o escuro; o tema real é lido quando o React assume a página.
   const theme = useSyncExternalStore(watchTheme, currentTheme, () => 'dark' as Theme)
@@ -325,15 +414,16 @@ export default function App({ initialLang }: { initialLang: Lang }) {
   const other: Lang = lang === 'pt' ? 'en' : 'pt'
 
   useEffect(() => {
+    const meta = pageMeta(lang, route)
     document.documentElement.lang = htmlLang[lang]
-    document.title = t.meta.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description)
+    document.title = meta.title
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description)
     const alternate = document.querySelector<HTMLLinkElement>(`link[rel="alternate"][hreflang="${htmlLang[lang]}"]`)
     if (alternate) document.querySelector('link[rel="canonical"]')?.setAttribute('href', alternate.href)
-  }, [lang, t])
+  }, [lang, route])
 
   useEffect(() => {
-    const onPop = () => setLang(langFromPath(window.location.pathname))
+    const onPop = () => setPage(routeFromPath(window.location.pathname))
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -371,7 +461,7 @@ export default function App({ initialLang }: { initialLang: Lang }) {
       spy.disconnect()
     }
     // Trocar o idioma recria parte dos elementos, que precisam ser observados de novo.
-  }, [lang])
+  }, [lang, route])
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -389,9 +479,12 @@ export default function App({ initialLang }: { initialLang: Lang }) {
   function switchLang(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     event.preventDefault()
-    window.history.pushState(null, '', langPath[other] + window.location.hash)
-    setLang(other)
+    window.history.pushState(null, '', pathFor(other, route) + window.location.hash)
+    setPage({ lang: other, route })
   }
+
+  // Nas páginas de demos, o menu leva às seções da página principal.
+  const at = (id: string) => (route.kind === 'home' ? `#${id}` : `${langPath[lang]}#${id}`)
 
   function toggleTheme() {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'
@@ -444,22 +537,25 @@ export default function App({ initialLang }: { initialLang: Lang }) {
       <span className="dock-hint" aria-hidden="true" />
       <header className={`dock${nearTop ? '' : ' dock-away'}`}>
         <nav aria-label={t.a11y.nav}>
-          {sections.map(([id, label, icon]) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              className={`dock-item${active === id ? ' dock-active' : ''}`}
-              aria-label={label}
-              aria-current={active === id ? 'true' : undefined}
-              title={label}
-            >
-              <Icon name={icon} />
-            </a>
-          ))}
+          {sections.map(([id, label, icon]) => {
+            const current = route.kind === 'home' && active === id
+            return (
+              <a
+                key={id}
+                href={at(id)}
+                className={`dock-item${current ? ' dock-active' : ''}`}
+                aria-label={label}
+                aria-current={current ? 'true' : undefined}
+                title={label}
+              >
+                <Icon name={icon} />
+              </a>
+            )
+          })}
         </nav>
         <span className="dock-rule" aria-hidden="true" />
         <a
-          href={langPath[other]}
+          href={pathFor(other, route)}
           hrefLang={htmlLang[other]}
           lang={htmlLang[other]}
           className="dock-item dock-text"
@@ -490,203 +586,209 @@ export default function App({ initialLang }: { initialLang: Lang }) {
         </a>
       </header>
 
-      <main id="conteudo">
-        <section id="inicio" className="hero">
-          <div className="stars" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <p className="greeting">{t.hero.greeting}</p>
-          <h1>{t.hero.title}</h1>
-          <Typed key={lang} phrases={t.hero.roles} />
-          <p className="hero-lead">{t.hero.lead}</p>
-          {socials}
-          <div className="actions">
-            <a href="#projetos" className="button">
-              {t.hero.primary}
-              <Icon name="down" />
-            </a>
-            <a href="#contato" className="button button-quiet">
-              {t.hero.secondary}
-            </a>
-          </div>
-          <a href="#sobre" className="scroll-hint" aria-label={t.nav.about}>
-            <Icon name="chevron" />
-          </a>
-        </section>
-
-        <section id="sobre" className="section" aria-labelledby="sobre-titulo">
-          <SectionHead id="sobre-titulo" title={t.about.heading} />
-          <div className="about">
-            <div className="about-text">
-              <img src={foto} alt={t.a11y.photo} className="about-photo" width={480} height={600} loading="lazy" decoding="async" data-reveal />
-              <div className="about-prose" data-reveal>
-                <p className="about-intro">
-                  {t.about.intro[0]}
-                  <strong>{t.about.intro[1]}</strong>
-                  {t.about.intro[2]}
-                </p>
-                {t.about.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                <p className="quote">{t.about.quote}</p>
-              </div>
-              <CodeCard lines={t.about.code} />
+      {route.kind === 'home' ? (
+        <main id="conteudo">
+          <section id="inicio" className="hero">
+            <div className="stars" aria-hidden="true">
+              <span />
+              <span />
+              <span />
             </div>
-            <ul className="about-cards">
-              {t.about.cards.map((card) => (
-                <li key={card.title} className="card about-card" data-reveal>
-                  <span className="card-icon">
-                    <Icon name={card.icon} />
-                  </span>
-                  <div>
-                    <h3>{card.title}</h3>
-                    <p className="accent">{card.place}</p>
-                    <p className="note">{card.detail}</p>
-                  </div>
+            <p className="greeting">{t.hero.greeting}</p>
+            <h1>{t.hero.title}</h1>
+            <Typed key={lang} phrases={t.hero.roles} />
+            <p className="hero-lead">{t.hero.lead}</p>
+            {socials}
+            <div className="actions">
+              <a href="#projetos" className="button">
+                {t.hero.primary}
+                <Icon name="down" />
+              </a>
+              <a href="#contato" className="button button-quiet">
+                {t.hero.secondary}
+              </a>
+            </div>
+            <a href="#sobre" className="scroll-hint" aria-label={t.nav.about}>
+              <Icon name="chevron" />
+            </a>
+          </section>
+
+          <section id="sobre" className="section" aria-labelledby="sobre-titulo">
+            <SectionHead id="sobre-titulo" title={t.about.heading} />
+            <div className="about">
+              <div className="about-text">
+                <img src={foto} alt={t.a11y.photo} className="about-photo" width={480} height={600} loading="lazy" decoding="async" data-reveal />
+                <div className="about-prose" data-reveal>
+                  <p className="about-intro">
+                    {t.about.intro[0]}
+                    <strong>{t.about.intro[1]}</strong>
+                    {t.about.intro[2]}
+                  </p>
+                  {t.about.paragraphs.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  <p className="quote">{t.about.quote}</p>
+                </div>
+                <CodeCard lines={t.about.code} />
+              </div>
+              <ul className="about-cards">
+                {t.about.cards.map((card) => (
+                  <li key={card.title} className="card about-card" data-reveal>
+                    <span className="card-icon">
+                      <Icon name={card.icon} />
+                    </span>
+                    <div>
+                      <h3>{card.title}</h3>
+                      <p className="accent">{card.place}</p>
+                      <p className="note">{card.detail}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <section id="formacao" className="section" aria-labelledby="formacao-titulo">
+            <SectionHead id="formacao-titulo" title={t.education.heading} lead={t.education.lead} />
+            <ol className="timeline">
+              {t.education.items.map((item) => (
+                <li key={item.title + item.place} className={item.done ? '' : 'timeline-current'} data-reveal>
+                  <p className="timeline-year">
+                    {item.year}
+                    <span className={`status${item.done ? '' : ' status-current'}`}>
+                      {item.done ? t.education.done : t.education.current}
+                    </span>
+                  </p>
+                  <h3>{item.title}</h3>
+                  <p className="note">{item.place}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section id="tecnologias" className="section" aria-labelledby="tecnologias-titulo">
+            <SectionHead id="tecnologias-titulo" title={t.skills.heading} lead={t.skills.lead} />
+            <ul className="grid-cards grid-cards-4">
+              {t.skills.groups.map((group) => (
+                <li key={group.name} className="card" data-reveal>
+                  <h3 className="braces">{group.name}</h3>
+                  <ul className="tags">
+                    {group.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
-          </div>
-        </section>
+          </section>
 
-        <section id="formacao" className="section" aria-labelledby="formacao-titulo">
-          <SectionHead id="formacao-titulo" title={t.education.heading} lead={t.education.lead} />
-          <ol className="timeline">
-            {t.education.items.map((item) => (
-              <li key={item.title + item.place} className={item.done ? '' : 'timeline-current'} data-reveal>
-                <p className="timeline-year">
-                  {item.year}
-                  <span className={`status${item.done ? '' : ' status-current'}`}>
-                    {item.done ? t.education.done : t.education.current}
-                  </span>
-                </p>
-                <h3>{item.title}</h3>
-                <p className="note">{item.place}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section id="tecnologias" className="section" aria-labelledby="tecnologias-titulo">
-          <SectionHead id="tecnologias-titulo" title={t.skills.heading} lead={t.skills.lead} />
-          <ul className="grid-cards grid-cards-4">
-            {t.skills.groups.map((group) => (
-              <li key={group.name} className="card" data-reveal>
-                <h3 className="braces">{group.name}</h3>
-                <ul className="tags">
-                  {group.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="projetos" className="section" aria-labelledby="projetos-titulo">
-          <SectionHead id="projetos-titulo" title={t.work.heading} lead={t.work.lead} />
-          <div className="projects">
-            <Project
-              t={t}
-              onZoom={setZoomed}
-              index="01"
-              copy={t.work.emporio}
-              image={emporioInicio}
-              stack={['React', 'TypeScript', 'Fastify', 'PostgreSQL']}
-              repo={projectLinks.emporioRepo}
-              site={projectLinks.emporioSite}
-            />
-            <Project
-              t={t}
-              onZoom={setZoomed}
-              index="02"
-              copy={t.work.casa}
-              image={casaPessoas}
-              stack={['Python', 'FastAPI', 'PostgreSQL', 'React']}
-              repo={projectLinks.casaRepo}
-            />
-            {featuredDemos.map((demo, i) => (
+          <section id="projetos" className="section" aria-labelledby="projetos-titulo">
+            <SectionHead id="projetos-titulo" title={t.work.heading} lead={t.work.lead} />
+            <div className="projects">
               <Project
-                key={demo.name}
                 t={t}
                 onZoom={setZoomed}
-                index={String(i + 3).padStart(2, '0')}
-                copy={{
-                  title: demo.name,
-                  kind: t.work.demo,
-                  problem: demo.highlight!.problem[lang],
-                  result: demo.highlight!.result[lang],
-                  body: demo.blurb[lang],
-                  alt: demo.alt[lang],
-                }}
-                image={demo.image}
-                stack={demo.stack}
-                repo={demo.repo}
-                site={demo.live}
-                demo
+                index="01"
+                copy={t.work.emporio}
+                image={emporioInicio}
+                stack={['React', 'TypeScript', 'Fastify', 'PostgreSQL']}
+                repo={projectLinks.emporioRepo}
+                site={projectLinks.emporioSite}
               />
-            ))}
-          </div>
-          <p className="projects-more" data-reveal>
-            <a href={`${langPath[lang]}demos/`} className="button button-big">
-              {t.work.all}
-              <Icon name="send" />
-            </a>
-          </p>
-        </section>
+              <Project
+                t={t}
+                onZoom={setZoomed}
+                index="02"
+                copy={t.work.casa}
+                image={casaPessoas}
+                stack={['Python', 'FastAPI', 'PostgreSQL', 'React']}
+                repo={projectLinks.casaRepo}
+              />
+              {featuredDemos.map((demo, i) => (
+                <Project
+                  key={demo.name}
+                  t={t}
+                  onZoom={setZoomed}
+                  index={String(i + 3).padStart(2, '0')}
+                  copy={{
+                    title: demo.name,
+                    kind: t.work.demo,
+                    problem: demo.highlight!.problem[lang],
+                    result: demo.highlight!.result[lang],
+                    body: demo.blurb[lang],
+                    alt: demo.alt[lang],
+                  }}
+                  image={demo.image}
+                  stack={demo.stack}
+                  repo={demo.repo}
+                  site={demo.live}
+                  demo
+                />
+              ))}
+            </div>
+            {niches.length > 0 && (
+              <p className="projects-more" data-reveal>
+                <a href={pathFor(lang, { kind: 'demos' })} className="button button-big">
+                  {t.work.all}
+                  <Icon name="send" />
+                </a>
+              </p>
+            )}
+          </section>
 
-        <section id="servicos" className="section" aria-labelledby="servicos-titulo">
-          <SectionHead id="servicos-titulo" title={t.services.heading} lead={t.services.lead} />
-          <ul className="grid-cards">
-            {t.services.groups.map((group) => (
-              <li key={group.name} className="card" data-reveal>
-                <h3 className="braces">{group.name}</h3>
-                <dl className="service-list">
-                  {group.items.map((item) => (
-                    <div key={item.name}>
-                      <dt>{item.name}</dt>
-                      <dd>{item.desc}</dd>
-                    </div>
-                  ))}
-                </dl>
+          <section id="servicos" className="section" aria-labelledby="servicos-titulo">
+            <SectionHead id="servicos-titulo" title={t.services.heading} lead={t.services.lead} />
+            <ul className="grid-cards">
+              {t.services.groups.map((group) => (
+                <li key={group.name} className="card" data-reveal>
+                  <h3 className="braces">{group.name}</h3>
+                  <dl className="service-list">
+                    {group.items.map((item) => (
+                      <div key={item.name}>
+                        <dt>{item.name}</dt>
+                        <dd>{item.desc}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="contato" className="section" aria-labelledby="contato-titulo">
+            <SectionHead id="contato-titulo" title={t.contact.heading} lead={t.contact.lead} />
+            <ContactForm t={t} resume={contact.resume[lang]} />
+            <ul className="contact-links" data-reveal>
+              <li>
+                <a href={email}>
+                  <Icon name="mail" />
+                  {contact.email}
+                </a>
               </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="contato" className="section" aria-labelledby="contato-titulo">
-          <SectionHead id="contato-titulo" title={t.contact.heading} lead={t.contact.lead} />
-          <ContactForm t={t} resume={contact.resume[lang]} />
-          <ul className="contact-links" data-reveal>
-            <li>
-              <a href={email}>
-                <Icon name="mail" />
-                {contact.email}
-              </a>
-            </li>
-            <li>
-              <External href={contact.github} t={t}>
-                <Icon name="github" />@{contact.github.split('/').pop()}
-              </External>
-            </li>
-            <li>
-              <External href={contact.linkedin} t={t}>
-                <Icon name="linkedin" />
-                /in/{contact.linkedin.split('/in/').pop()}
-              </External>
-            </li>
-          </ul>
-          <a href="#inicio" className="to-top">
-            <span>{t.a11y.top}</span>
-            <Icon name="up" />
-          </a>
-        </section>
-      </main>
+              <li>
+                <External href={contact.github} t={t}>
+                  <Icon name="github" />@{contact.github.split('/').pop()}
+                </External>
+              </li>
+              <li>
+                <External href={contact.linkedin} t={t}>
+                  <Icon name="linkedin" />
+                  /in/{contact.linkedin.split('/in/').pop()}
+                </External>
+              </li>
+            </ul>
+            <a href="#inicio" className="to-top">
+              <span>{t.a11y.top}</span>
+              <Icon name="up" />
+            </a>
+          </section>
+        </main>
+      ) : (
+        <DemosMain t={t} lang={lang} route={route} />
+      )}
 
       <footer className="footer">
-        <a href="#inicio" className="monogram" aria-label={`PX, ${t.a11y.top}`}>
+        <a href={at('inicio')} className="monogram" aria-label={`PX, ${t.a11y.top}`}>
           P<span>X</span>
         </a>
         {socials}

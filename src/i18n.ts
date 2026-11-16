@@ -104,7 +104,7 @@ const pt = {
     emporio: {
       title: 'Empório Gigi Prado',
       kind: 'Site e sistema de reservas para um restaurante em Mury, Nova Friburgo.',
-      problem: 'A dona está na cozinha e não pode parar para atender reserva nem ficar olhando um painel.',
+      problem: 'Reservas dependiam de ligação e mensagem.',
       result: 'Reservas online sem precisar de ligação: o cliente vê os horários com lugar, recebe o código na hora e a dona é avisada no WhatsApp.',
       body: 'Fiz o site e a API por trás dele. O cliente escolhe o dia e o número de pessoas, vê só os horários com lugar e recebe o código da reserva na hora. A dona cozinha e não tem tempo de ficar olhando um painel, então a reserva se confirma sozinha e chega no WhatsApp dela. O cardápio segue a ordem do impresso e tem busca que ignora acentos.',
       alt: 'Página inicial do site do Empório Gigi Prado',
@@ -223,6 +223,24 @@ const pt = {
       },
     ],
   },
+  demos: {
+    meta: {
+      title: 'Demos de sites por tipo de negócio · Pedro Xavier',
+      description:
+        'Sites de demonstração com dados fictícios, separados por tipo de negócio. Abra no celular e veja como ficaria o seu.',
+    },
+    heading: 'Demos',
+    lead: 'Sites de demonstração, com dados fictícios, separados por tipo de negócio. Abra no celular e use como se fosse um cliente.',
+    back: 'Voltar ao portfólio',
+    all: 'Todos os demos',
+    open: 'Abrir a página de',
+    ctaTitle: 'Quer um site assim?',
+    ctaText: 'Eu adapto o demo com o nome, as cores, as fotos e as informações do seu negócio.',
+    ctaButton: 'Conversar no WhatsApp',
+    // {nicho} é trocado pelo nome do nicho
+    whatsappNiche: 'Oi, Pedro! Vi os demos de {nicho} no seu site e queria conversar.',
+    whatsappAll: 'Oi, Pedro! Vi os demos no seu site e queria conversar.',
+  },
   footer: {
     name: 'Pedro vem de pedra. Xavier vem do basco etxeberri, casa nova.',
     legal: '© 2026 Pedro Augusto Xavier',
@@ -340,7 +358,7 @@ const en: Dict = {
     emporio: {
       title: 'Empório Gigi Prado',
       kind: 'Website and booking system for a restaurant in Mury, Nova Friburgo.',
-      problem: "The owner is busy in the kitchen and can't stop to take bookings or watch a dashboard.",
+      problem: 'Bookings depended on phone calls and messages.',
       result: 'Online bookings with no phone call: guests see the open time slots, get a code right away, and the owner is notified on WhatsApp.',
       body: 'I built the site and the API behind it. Guests pick a day and party size, see only the times that still have a table, and get a booking code right away. The owner is the cook and has no time to watch a dashboard, so bookings confirm themselves and land on her WhatsApp. The menu follows the printed one and has a search that ignores accents.',
       alt: 'Home page of the Empório Gigi Prado website',
@@ -458,6 +476,24 @@ const en: Dict = {
         action: 'email',
       },
     ],
+  },
+  demos: {
+    meta: {
+      title: 'Website demos by type of business · Pedro Xavier',
+      description:
+        'Demo websites with fictional data, grouped by type of business. Open one on your phone and see how yours could look.',
+    },
+    heading: 'Demos',
+    lead: 'Demo websites with fictional data, grouped by type of business. Open one on your phone and use it as a customer would.',
+    back: 'Back to portfolio',
+    all: 'All demos',
+    open: 'Open the page for',
+    ctaTitle: 'Want a site like this?',
+    ctaText: "I'll adapt the demo with your business's name, colors, photos and details.",
+    ctaButton: 'Chat on WhatsApp',
+    // {nicho} is replaced with the niche name
+    whatsappNiche: 'Hi Pedro! I saw the {nicho} demos on your site and would like to talk.',
+    whatsappAll: 'Hi Pedro! I saw the demos on your site and would like to talk.',
   },
   footer: {
     name: 'Pedro comes from the word for stone. Xavier comes from the Basque etxeberri, new house.',

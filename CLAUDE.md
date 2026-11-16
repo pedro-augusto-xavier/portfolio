@@ -19,7 +19,9 @@ Não há testes automatizados.
 
 - `src/i18n.ts`: todos os textos, em PT e EN. O tipo `Dict` é derivado do dicionário PT e o EN é anotado com ele, então chave faltando ou sobrando quebra o build. Sem biblioteca de i18n. O idioma vem do caminho da URL (`/` = PT, `/en/` = EN) e a troca usa `history.pushState`.
 - `src/config.ts`: contatos, links de projeto e o PDF do currículo de cada idioma (`public/curriculo-pedro-xavier.pdf` e `public/resume-pedro-xavier.pdf`).
-- `src/App.tsx`: a página inteira (barra, início, sobre, tecnologias, projetos, serviços, contato, rodapé).
+- `src/App.tsx`: a página inteira (barra, início, sobre, tecnologias, destaques, serviços, contato, rodapé) e as páginas de demos (`DemosMain`).
+- `src/pages.ts`: as rotas do site (início, `/demos/`, `/demos/<nicho>/`, cada uma em PT e EN), o endereço de cada uma e o título/descrição. O `entry-server.tsx` exporta a lista de páginas para o plugin `seo-pages` gerar um HTML por página e o sitemap.
+- Vitrine de demos: lista `niches` em `src/config.ts`; prints em `public/demos/`. Adicionar demo ou nicho é só acrescentar um item; passo a passo em `COMO-ADICIONAR-DEMO.md`. Demos com `highlight` também aparecem em Destaques. Sem `live`/`repo`, os botões correspondentes não aparecem.
 - HTML pronto no build: o plugin `seo-pages` usa `src/entry-server.tsx` para gerar o conteúdo de `dist/index.html` e `dist/en/index.html`, e o `main.tsx` usa `hydrateRoot` em cima dele (em `npm run dev` a página nasce vazia e usa `createRoot`). O que depende do navegador (tema, `localStorage`, `window`) só pode ser lido em efeitos ou com `getServerSnapshot`, senão o HTML do build e o do navegador divergem. O tema sai do build sempre como escuro.
 - `src/Bot.tsx`: robô de respostas prontas, sem IA e sem backend. Casa palavras-chave da pergunta com os tópicos de `bot.topics` no dicionário; só responde com fatos do site. Um chat com IA de verdade exigiria um servidor para guardar a chave.
 - `src/Icon.tsx`: ícones SVG inline (sem biblioteca).

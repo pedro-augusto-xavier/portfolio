@@ -8,28 +8,55 @@ import seo from './src/seo.json' with { type: 'json' }
 type Locale = keyof typeof seo
 const locales = Object.keys(seo) as Locale[]
 
-// Preenche as marcas {{...}} do index.html com os dados de SEO de um idioma.
+/** Uma página em um idioma, como src/entry-server.tsx descreve. */
+type Page = {
+  lang: Locale
+  path: string
+  title: string
+  description: string
+  /** Endereço da mesma página em cada idioma. */
+  alternates: Record<Locale, string>
+}
+
+type ServerEntry = { render: (path: string) => string; pages: () => Page[] }
+
+// Preenche as marcas {{...}} do index.html com os dados de SEO de uma página.
 // Os valores entram em atributos HTML e no bloco JSON-LD sem escape, então
 // aspas duplas e "<" são recusados em vez de gerar marcação quebrada.
-function fill(html: string, locale: Locale, site: string): string {
-  const other = locales.find((l) => l !== locale)!
+function fill(html: string, page: Page, site: string): string {
+  const other = locales.find((l) => l !== page.lang)!
   const values: Record<string, string> = {
-    ...seo[locale],
+    ...seo[page.lang],
+    title: page.title,
+    description: page.description,
     site,
-    url: site + seo[locale].path,
+    url: site + page.path,
+    homeUrl: site + seo[page.lang].path,
+    // Os dados da pessoa (JSON-LD) são os mesmos em todas as páginas do idioma.
+    personDescription: seo[page.lang].description,
+    ptUrl: site + page.alternates.pt,
+    enUrl: site + page.alternates.en,
     ogLocaleAlt: seo[other].ogLocale,
   }
   return html.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
     const value = values[key]
-    if (value === undefined) throw new Error(`index.html usa {{${key}}}, que não existe em src/seo.json`)
-    if (/["<]/.test(value)) throw new Error(`src/seo.json: "${key}" (${locale}) não pode conter aspas duplas nem "<"`)
+    if (value === undefined) throw new Error(`index.html usa {{${key}}}, que não existe nos dados da página`)
+    if (/["<]/.test(value)) throw new Error(`"${key}" (${page.path}) não pode conter aspas duplas nem "<"`)
     return value
   })
 }
 
-// Gera o HTML da página de cada idioma com src/entry-server.tsx, num build
-// separado só para isso, que é apagado logo depois.
-async function renderPages(root: string): Promise<(locale: Locale) => string> {
+// Página inicial em português, usada no servidor de desenvolvimento.
+const devPage: Page = {
+  lang: 'pt',
+  path: seo.pt.path,
+  title: seo.pt.title,
+  description: seo.pt.description,
+  alternates: { pt: seo.pt.path, en: seo.en.path },
+}
+
+// Carrega src/entry-server.tsx num build separado só para isso, que é apagado logo depois.
+async function serverEntry(root: string): Promise<ServerEntry> {
   const ssrDir = resolve(root, 'node_modules/.ssr')
   await build({
     configFile: false,
@@ -38,13 +65,14 @@ async function renderPages(root: string): Promise<(locale: Locale) => string> {
     plugins: [react()],
     build: { ssr: 'src/entry-server.tsx', outDir: ssrDir, emptyOutDir: true },
   })
-  const { render } = await import(pathToFileURL(resolve(ssrDir, 'entry-server.js')).href)
+  const entry = await import(pathToFileURL(resolve(ssrDir, 'entry-server.js')).href)
   rmSync(ssrDir, { recursive: true, force: true })
-  return render
+  return entry
 }
 
-// Site estático com um HTML por idioma: "/" em português e "/en/" em inglês,
-// cada um com título, descrição e Open Graph próprios, mais robots.txt e sitemap.
+// Site estático com um HTML por página e idioma: "/" e "/en/", mais as páginas de
+// demos (/demos/, /demos/<nicho>/ e as versões /en/), cada uma com título,
+// descrição e Open Graph próprios, mais robots.txt e sitemap.
 // O conteúdo da página já vai no HTML; o JavaScript só assume a página depois.
 function seoPages(site: string): Plugin {
   let template = ''
@@ -64,7 +92,7 @@ function seoPages(site: string): Plugin {
         // Web Analytics da Vercel: o script só existe no site publicado.
         if (building) html = html.replace('</head>', '    <script defer src="/_vercel/insights/script.js"></script>\n  </head>')
         template = html
-        return fill(html, 'pt', site)
+        return fill(html, devPage, site)
       },
     },
     // closeBundle também roda quando o servidor de desenvolvimento fecha;
@@ -73,19 +101,24 @@ function seoPages(site: string): Plugin {
       if (!building || !template) return
       const mount = '<div id="root"></div>'
       if (!template.includes(mount)) throw new Error(`index.html precisa ter ${mount}`)
-      const render = await renderPages(root)
-      for (const locale of locales) {
-        const dir = resolve(outDir, `.${seo[locale].path}`)
+      const { render, pages } = await serverEntry(root)
+      const all = pages()
+      for (const page of all) {
+        const dir = resolve(outDir, `.${page.path}`)
         mkdirSync(dir, { recursive: true })
-        const html = fill(template, locale, site).replace(mount, `<div id="root">${render(locale)}</div>`)
+        const html = fill(template, page, site).replace(mount, `<div id="root">${render(page.path)}</div>`)
         writeFileSync(resolve(dir, 'index.html'), html)
       }
 
-      const alternates = locales
-        .map((l) => `    <xhtml:link rel="alternate" hreflang="${seo[l].lang}" href="${site}${seo[l].path}" />`)
-        .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${site}/" />`)
+      const urls = all
+        .map((page) => {
+          const alternates = locales
+            .map((l) => `    <xhtml:link rel="alternate" hreflang="${seo[l].lang}" href="${site}${page.alternates[l]}" />`)
+            .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${site}${page.alternates.pt}" />`)
+            .join('\n')
+          return `  <url>\n    <loc>${site}${page.path}</loc>\n${alternates}\n  </url>`
+        })
         .join('\n')
-      const urls = locales.map((l) => `  <url>\n    <loc>${site}${seo[l].path}</loc>\n${alternates}\n  </url>`).join('\n')
       writeFileSync(
         resolve(outDir, 'sitemap.xml'),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`,

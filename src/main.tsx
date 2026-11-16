@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import App from './App'
-import { langFromPath } from './i18n'
 import './styles.css'
 
 console.log(
@@ -13,7 +12,7 @@ console.log(
 const root = document.getElementById('root')!
 const app = (
   <StrictMode>
-    <App initialLang={langFromPath(window.location.pathname)} />
+    <App initialPath={window.location.pathname} />
   </StrictMode>
 )
 

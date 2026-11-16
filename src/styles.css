@@ -353,7 +353,7 @@ a {
   text-align: center;
 }
 
-.section-head h2 {
+.section-head :is(h1, h2) {
   position: relative;
   padding-bottom: 1.1rem;
   font-family: var(--heading);
@@ -363,7 +363,7 @@ a {
   letter-spacing: -0.03em;
 }
 
-.section-head h2::after {
+.section-head :is(h1, h2)::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -515,7 +515,7 @@ a {
   font-size: 0.875rem;
 }
 
-.project h3 {
+.project :is(h2, h3) {
   color: var(--ink);
   font-family: var(--mono);
   font-size: 1.375rem;
@@ -596,6 +596,107 @@ a {
     grid-row: 1 / -1;
     align-self: start;
   }
+}
+
+/* Páginas de demos (/demos e /demos/<nicho>) */
+
+.demos-page {
+  min-height: 100svh;
+  padding-top: clamp(5.5rem, 10vw, 7.5rem);
+}
+
+.demos-back {
+  margin-bottom: 2rem;
+}
+
+.demos-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.demos-back a:hover {
+  color: var(--accent);
+}
+
+.demos-niche + .demos-niche {
+  margin-top: 4.5rem;
+}
+
+.demos-niche-head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.demos-niche-head h2 {
+  font-family: var(--heading);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.demos-niche-head h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.demos-niche-head h2 a:hover {
+  color: var(--accent);
+}
+
+.demos-niche-head h2 .icon {
+  font-size: 0.8em;
+  color: var(--accent);
+}
+
+.demos-niche-head p {
+  color: var(--muted);
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+
+/* Um demo só no nicho: card deitado, com o print ao lado do texto. */
+@media (min-width: 60.01rem) {
+  .demo-grid > .demo-card:only-child {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+  }
+}
+
+.demos-cta {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin-top: 4.5rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.demos-cta h2 {
+  font-family: var(--heading);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.demos-cta p {
+  max-width: 34rem;
+  color: var(--muted);
 }
 
 /* Serviços */
