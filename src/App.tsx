@@ -800,7 +800,8 @@ export default function App({ initialPath }: { initialPath: string }) {
 
       {zoomed && <Lightbox image={zoomed} label={t.a11y.close} onClose={() => setZoomed(null)} />}
 
-      <Bot key={lang} t={t.bot} whatsapp={whatsapp} email={email} />
+      {/* Nas páginas de demos o robô fica de fora, para não cobrir os cards no celular. */}
+      {route.kind === 'home' && <Bot key={lang} t={t.bot} whatsapp={whatsapp} email={email} />}
     </>
   )
 }
