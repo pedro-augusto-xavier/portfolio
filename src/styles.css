@@ -535,6 +535,69 @@ a {
   margin-top: 0.5rem;
 }
 
+/* Problema e resultado: o caso em duas linhas, com rótulo de comentário de código. */
+.project-case {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.6rem;
+  background: var(--chip);
+}
+
+.project-case dt {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.project-case dt::before {
+  content: '// ';
+  opacity: 0.6;
+}
+
+.project-case dd {
+  color: var(--ink);
+}
+
+.projects-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+/* Número ímpar de cards: o último ocupa a linha inteira. A imagem vira uma faixa
+   e o texto se divide em duas colunas, com problema e resultado à direita. */
+@media (min-width: 60.01rem) {
+  .projects > .project:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .projects > .project:last-child:nth-child(odd) .project-image {
+    aspect-ratio: 21 / 9;
+  }
+
+  .projects > .project:last-child:nth-child(odd) .project-image img {
+    object-position: center;
+  }
+
+  .projects > .project:last-child:nth-child(odd) .project-text {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(5, auto) 1fr;
+    column-gap: 2.5rem;
+  }
+
+  .projects > .project:last-child:nth-child(odd) .project-text > * {
+    grid-column: 1;
+  }
+
+  .projects > .project:last-child:nth-child(odd) .project-case {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+}
+
 /* Serviços */
 
 .service-list {

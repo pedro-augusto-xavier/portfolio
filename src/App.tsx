@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Bot } from './Bot'
-import { contact, projectLinks } from './config'
+import { contact, niches, projectLinks } from './config'
 import { Icon, type IconName } from './Icon'
 import { dictionaries, htmlLang, langFromPath, langPath, type Dict, type Lang } from './i18n'
 import casaPessoas from './assets/casa-pessoas.webp'
@@ -237,16 +237,18 @@ type ProjectProps = {
   t: Dict
   onZoom: (image: Zoomed) => void
   index: string
-  copy: { title: string; kind: string; body: string; note?: string; alt: string }
+  copy: { title: string; kind: string; problem: string; result: string; body: string; note?: string; alt: string }
   image: string
   stack: string[]
   repo: string
   site?: string
+  /** Demonstração com dados fictícios: rótulo próprio e botão "Ver ao vivo". */
+  demo?: boolean
 }
 
-function Project({ t, onZoom, index, copy, image, stack, repo, site }: ProjectProps) {
+function Project({ t, onZoom, index, copy, image, stack, repo, site, demo }: ProjectProps) {
   return (
-    <article className="card project" data-reveal>
+    <article className={`card project${demo ? ' project-demo' : ''}`} data-reveal>
       <button
         type="button"
         className="project-image"
@@ -263,7 +265,17 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site }: ProjectPr
           {index}
         </p>
         <h3>{copy.title}</h3>
-        <p className="project-kind">{copy.kind}</p>
+        <p className={demo ? 'project-kind accent' : 'project-kind'}>{copy.kind}</p>
+        <dl className="project-case">
+          <div>
+            <dt>{t.work.problem}</dt>
+            <dd>{copy.problem}</dd>
+          </div>
+          <div>
+            <dt>{t.work.result}</dt>
+            <dd>{copy.result}</dd>
+          </div>
+        </dl>
         <p>{copy.body}</p>
         {copy.note && <p className="note">{copy.note}</p>}
         <ul className="tags">
@@ -278,7 +290,7 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site }: ProjectPr
           </External>
           {site && (
             <External href={site} className="button" t={t}>
-              {t.work.site}
+              {demo ? t.work.live : t.work.site}
               <Icon name="out" />
             </External>
           )}
@@ -289,6 +301,9 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site }: ProjectPr
 }
 
 const sectionIds = ['inicio', 'sobre', 'tecnologias', 'projetos', 'servicos', 'contato']
+
+// Demos com `highlight` entram nos Destaques, depois dos trabalhos de clientes.
+const featuredDemos = niches.flatMap((niche) => niche.demos).filter((demo) => demo.highlight)
 
 const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
@@ -592,7 +607,34 @@ export default function App({ initialLang }: { initialLang: Lang }) {
               stack={['Python', 'FastAPI', 'PostgreSQL', 'React']}
               repo={projectLinks.casaRepo}
             />
+            {featuredDemos.map((demo, i) => (
+              <Project
+                key={demo.name}
+                t={t}
+                onZoom={setZoomed}
+                index={String(i + 3).padStart(2, '0')}
+                copy={{
+                  title: demo.name,
+                  kind: t.work.demo,
+                  problem: demo.highlight!.problem[lang],
+                  result: demo.highlight!.result[lang],
+                  body: demo.blurb[lang],
+                  alt: demo.alt[lang],
+                }}
+                image={demo.image}
+                stack={demo.stack}
+                repo={demo.repo}
+                site={demo.live}
+                demo
+              />
+            ))}
           </div>
+          <p className="projects-more" data-reveal>
+            <a href={`${langPath[lang]}demos/`} className="button button-big">
+              {t.work.all}
+              <Icon name="send" />
+            </a>
+          </p>
         </section>
 
         <section id="servicos" className="section" aria-labelledby="servicos-titulo">
