@@ -74,6 +74,9 @@ const icons = {
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   out: <path d="M8 6h10v10M18 6 6 18" />,
   chevron: <path d="m5 9 7 7 7-7" />,
+  left: <path d="m15 5-7 7 7 7" />,
+  right: <path d="m9 5 7 7-7 7" />,
+  sparkle: <path d="M12 3c.5 4.5 2.5 6.5 7 7-4.5.5-6.5 2.5-7 7-.5-4.5-2.5-6.5-7-7 4.5-.5 6.5-2.5 7-7z" />,
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

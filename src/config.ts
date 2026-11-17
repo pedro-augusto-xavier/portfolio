@@ -161,9 +161,8 @@ export const demos: Demo[] = [
       en: 'Menu of the Casa Alecrim website, a fictional restaurant: dish photo, chalkboard with prices and buttons to build an order',
     },
     added: '2026-11-16',
-    // PENDENTE: preencher depois do deploy do demo (etapa 4). Os links só aparecem quando houver endereço.
-    // live: 'https://demo-restaurante.vercel.app',
-    // repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
+    live: 'https://demo-restaurante-beta.vercel.app',
+    repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
   },
 ]
 

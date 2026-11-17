@@ -337,10 +337,10 @@ function SiteCard({ t, lang, demo }: { t: Dict; lang: Lang; demo: Demo }) {
   return (
     <li className="site-card" data-reveal>
       {demo.live ? (
-        <a href={demo.live} className="site-card__abrir" target="_blank" rel="noopener noreferrer">
+        <a href={demo.live} className="site-card__abrir" title={demo.blurb[lang]} target="_blank" rel="noopener noreferrer">
           {imagem}
           <span className="sr-only">
-            {demo.name}: {t.work.live} {t.a11y.newTab}
+            {demo.name}: {demo.blurb[lang]} {t.a11y.newTab}
           </span>
         </a>
       ) : (
@@ -352,17 +352,16 @@ function SiteCard({ t, lang, demo }: { t: Dict; lang: Lang; demo: Demo }) {
           <p className="site-card__tipo">
             {demo.kind[lang]} · {niche.name[lang]}
           </p>
-          <p className="site-card__frase">{demo.blurb[lang]}</p>
         </div>
         {(demo.live || demo.repo) && (
           <p className="site-card__acoes">
             {demo.repo && (
-              <External href={demo.repo} className="round" label={`${t.work.code}: ${demo.name}`} t={t}>
+              <External href={demo.repo} className="site-card__icone" label={`${t.work.code}: ${demo.name}`} t={t}>
                 <Icon name="github" />
               </External>
             )}
             {demo.live && (
-              <External href={demo.live} className="round" label={`${t.work.live}: ${demo.name}`} t={t}>
+              <External href={demo.live} className="site-card__icone" label={`${t.work.live}: ${demo.name}`} t={t}>
                 <Icon name="out" />
               </External>
             )}
@@ -370,6 +369,59 @@ function SiteCard({ t, lang, demo }: { t: Dict; lang: Lang; demo: Demo }) {
         )}
       </div>
     </li>
+  )
+}
+
+/**
+ * Faixa de filtros que rola para o lado, com setas quando não cabe.
+ * Sem JavaScript (HTML do build), ela continua rolando com o dedo ou a roda do mouse.
+ */
+function FaixaFiltros({ t, filtros }: { t: Dict; filtros: [string, string, boolean][] }) {
+  const faixa = useRef<HTMLUListElement>(null)
+  const [setas, setSetas] = useState({ antes: false, depois: false })
+
+  useEffect(() => {
+    const el = faixa.current
+    if (!el) return
+    const medir = () =>
+      setSetas({ antes: el.scrollLeft > 1, depois: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 })
+    // o filtro atual pode estar fora da faixa (página de um nicho do fim da lista); centraliza só na
+    // horizontal, sem mexer na rolagem da página
+    const atual = el.querySelector<HTMLElement>('[aria-current]')
+    if (atual) el.scrollLeft = atual.offsetLeft - (el.clientWidth - atual.offsetWidth) / 2
+    medir()
+    el.addEventListener('scroll', medir, { passive: true })
+    window.addEventListener('resize', medir)
+    return () => {
+      el.removeEventListener('scroll', medir)
+      window.removeEventListener('resize', medir)
+    }
+  }, [])
+
+  const rolar = (sentido: 1 | -1) => faixa.current?.scrollBy({ left: sentido * faixa.current.clientWidth * 0.7, behavior: 'smooth' })
+
+  return (
+    <nav className="filtros-faixa" aria-label={t.demos.filters} data-antes={setas.antes || undefined} data-depois={setas.depois || undefined}>
+      <ul className="filtros" ref={faixa}>
+        {filtros.map(([nome, href, atual]) => (
+          <li key={href}>
+            <a href={href} className="filtro" aria-current={atual ? 'page' : undefined}>
+              {nome}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {setas.antes && (
+        <button type="button" className="filtros-seta filtros-seta--antes" onClick={() => rolar(-1)} aria-label={t.demos.filtersPrev}>
+          <Icon name="left" />
+        </button>
+      )}
+      {setas.depois && (
+        <button type="button" className="filtros-seta filtros-seta--depois" onClick={() => rolar(1)} aria-label={t.demos.filtersNext}>
+          <Icon name="right" />
+        </button>
+      )}
+    </nav>
   )
 }
 
@@ -408,22 +460,18 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
         </a>
       </p>
       <header className="galeria-cabeca" data-reveal>
+        <p className="galeria-selo">
+          <Icon name="sparkle" />
+          {t.demos.pill}
+        </p>
         <h1>{niche ? niche.name[lang] : t.demos.heading}</h1>
         <p>{niche ? niche.description[lang] : t.demos.lead}</p>
       </header>
 
       <div className="galeria-barra" data-reveal>
-        <nav aria-label={t.demos.filters}>
-          <ul className="filtros">
-            {filtros.map(([nome, href, atual]) => (
-              <li key={href}>
-                <a href={href} className="filtro" aria-current={atual ? 'page' : undefined}>
-                  {nome}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <p className="galeria-conta" role="status">
+          {lista.length === 1 ? t.demos.countOne : t.demos.countMany.replace('{n}', String(lista.length))}
+        </p>
         <div className="galeria-ferramentas">
           <label className="busca">
             <Icon name="search" />
@@ -440,6 +488,8 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
         </div>
       </div>
 
+      <FaixaFiltros t={t} filtros={filtros} />
+
       {lista.length ? (
         <ul className="galeria-grade">
           {lista.map((demo) => (
@@ -447,7 +497,7 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
           ))}
         </ul>
       ) : (
-        <p className="galeria-vazia" role="status">
+        <p className="galeria-vazia">
           {t.demos.empty}
         </p>
       )}
