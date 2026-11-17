@@ -109,7 +109,7 @@ Em `src/config.ts`, acrescente um item em `demos`:
 {
   name: 'Nome do demo',
   niche: 'psicologia',                             // `id` de um item de `niches`
-  kind: { pt: 'Site', en: 'Website' },             // ou { pt: 'Landing page', en: 'Landing page' }
+  kind: 'site',                                    // 'site', 'landing' ou 'sistema' (lista `kinds`); vira aba da galeria
   blurb: { pt: 'Frase curta.', en: 'Short sentence.' }, // aparece ao passar o mouse no print e entra na busca
   image: '/demos/nome-do-demo.webp',
   alt: { pt: 'O que o print mostra', en: 'What the screenshot shows' },

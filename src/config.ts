@@ -126,13 +126,22 @@ export const niches: Niche[] = [
   },
 ]
 
+/** Tipos de site: `one` vai no card ("Site · Restaurante"), `many` nas abas da galeria ("Sites"). */
+export const kinds = {
+  site: { one: { pt: 'Site', en: 'Website' }, many: { pt: 'Sites', en: 'Websites' } },
+  landing: { one: { pt: 'Landing page', en: 'Landing page' }, many: { pt: 'Landing pages', en: 'Landing pages' } },
+  sistema: { one: { pt: 'Sistema', en: 'Web app' }, many: { pt: 'Sistemas', en: 'Web apps' } },
+} satisfies Record<string, { one: Text; many: Text }>
+
+export type Kind = keyof typeof kinds
+
 export type Demo = {
   name: string
   /** `id` de um dos nichos acima. */
   niche: string
-  /** Tipo de site, no card: "Site", "Landing page"... */
-  kind: Text
-  /** Frase curta do card. */
+  /** Tipo de site (uma chave de `kinds`). */
+  kind: Kind
+  /** Frase curta: aparece ao passar o mouse no print e entra na busca. */
   blurb: Text
   /** Print em public/demos/ (16:9, .webp). */
   image: string
@@ -150,7 +159,7 @@ export const demos: Demo[] = [
   {
     name: 'Casa Alecrim',
     niche: 'restaurante',
-    kind: { pt: 'Site', en: 'Website' },
+    kind: 'site',
     blurb: {
       pt: 'Bistrô fictício com cardápio, reserva de mesa e pedido para retirada.',
       en: 'A fictional bistro with a menu, table booking and pickup orders.',
@@ -173,3 +182,6 @@ for (const demo of demos) {
 
 /** Nichos que já têm pelo menos um demo: só esses viram filtro e página. */
 export const activeNiches = niches.filter((n) => demos.some((d) => d.niche === n.id))
+
+/** Tipos que já têm pelo menos um demo: só esses viram aba na galeria. */
+export const activeKinds = (Object.keys(kinds) as Kind[]).filter((k) => demos.some((d) => d.kind === k))

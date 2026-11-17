@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Bot } from './Bot'
-import { activeNiches, contact, demos, niches, projectLinks, type Demo } from './config'
+import { activeKinds, activeNiches, contact, demos, kinds, niches, projectLinks, type Demo, type Kind } from './config'
 import { Icon, type IconName } from './Icon'
 import { dictionaries, htmlLang, langPath, type Dict, type Lang } from './i18n'
 import { pageMeta, pathFor, routeFromPath, type Route } from './pages'
@@ -350,7 +350,7 @@ function SiteCard({ t, lang, demo }: { t: Dict; lang: Lang; demo: Demo }) {
         <div>
           <h2 className="site-card__nome">{demo.name}</h2>
           <p className="site-card__tipo">
-            {demo.kind[lang]} · {niche.name[lang]}
+            {kinds[demo.kind].one[lang]} · {niche.name[lang]}
           </p>
         </div>
         {(demo.live || demo.repo) && (
@@ -434,15 +434,17 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
   const niche = route.kind === 'niche' ? route.niche : null
   const [busca, setBusca] = useState('')
   const [ordem, setOrdem] = useState<Ordem>('recentes')
+  const [tipo, setTipo] = useState<Kind | null>(null)
   const message = niche ? t.demos.whatsappNiche.replace('{nicho}', niche.name[lang]) : t.demos.whatsappAll
 
   const termo = semAcento(busca.trim())
   const lista = demos
     .filter((d) => !niche || d.niche === niche.id)
+    .filter((d) => !tipo || d.kind === tipo)
     .filter((d) => {
       if (!termo) return true
       const n = nichePorId.get(d.niche)!
-      return semAcento(`${d.name} ${n.name[lang]} ${d.kind[lang]} ${d.blurb[lang]}`).includes(termo)
+      return semAcento(`${d.name} ${n.name[lang]} ${kinds[d.kind].one[lang]} ${d.blurb[lang]}`).includes(termo)
     })
     .sort((a, b) => (ordem === 'nome' ? a.name.localeCompare(b.name, lang) : b.added.localeCompare(a.added)))
 
@@ -469,7 +471,14 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
       </header>
 
       <div className="galeria-barra" data-reveal>
-        <p className="galeria-conta" role="status">
+        <div className="abas" role="group" aria-label={t.demos.kinds}>
+          {([null, ...activeKinds] as (Kind | null)[]).map((k) => (
+            <button key={k ?? 'todos'} type="button" className="aba" aria-pressed={tipo === k} onClick={() => setTipo(k)}>
+              {k ? kinds[k].many[lang] : t.demos.allKinds}
+            </button>
+          ))}
+        </div>
+        <p className="sr-only" role="status">
           {lista.length === 1 ? t.demos.countOne : t.demos.countMany.replace('{n}', String(lista.length))}
         </p>
         <div className="galeria-ferramentas">

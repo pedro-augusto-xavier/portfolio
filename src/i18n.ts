@@ -238,6 +238,8 @@ const pt = {
     // {n} é trocado pelo número de sites na lista
     countOne: '1 site',
     countMany: '{n} sites',
+    kinds: 'Tipo de site',
+    allKinds: 'Todos',
     filters: 'Tipo de negócio',
     filtersPrev: 'Filtros anteriores',
     filtersNext: 'Mais filtros',
@@ -506,6 +508,8 @@ const en: Dict = {
     // {n} is replaced with the number of sites in the list
     countOne: '1 site',
     countMany: '{n} sites',
+    kinds: 'Type of site',
+    allKinds: 'All',
     filters: 'Type of business',
     filtersPrev: 'Previous filters',
     filtersNext: 'More filters',
