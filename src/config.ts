@@ -17,70 +17,160 @@ export const projectLinks = {
 /** Texto nos dois idiomas do site. */
 export type Text = { pt: string; en: string }
 
+export type Niche = {
+  /** Identificador do nicho, usado no campo `niche` de cada demo. */
+  id: string
+  /** Vira o endereço: /demos/<pt>/ e /en/demos/<en>/. Só letras minúsculas, números e hífen. */
+  slug: Text
+  /** Nome no filtro e no título da página do nicho. */
+  name: Text
+  /** Frase da página do nicho (e da descrição para o Google). */
+  description: Text
+}
+
+/**
+ * Nichos da galeria de demos, na ordem dos filtros. Um nicho só aparece (filtro e página
+ * /demos/<slug>/) quando tem pelo menos um demo na lista `demos` abaixo: nada de filtro vazio
+ * nem de "em breve". Passo a passo em COMO-ADICIONAR-DEMO.md.
+ */
+export const niches: Niche[] = [
+  {
+    id: 'tech',
+    slug: { pt: 'tech-e-saas', en: 'tech-and-saas' },
+    name: { pt: 'Tech e SaaS', en: 'Tech & SaaS' },
+    description: {
+      pt: 'Sites para empresas de tecnologia e SaaS: produto, planos e cadastro.',
+      en: 'Websites for tech and SaaS companies: product, plans and sign-up.',
+    },
+  },
+  {
+    id: 'restaurante',
+    slug: { pt: 'restaurantes', en: 'restaurants' },
+    name: { pt: 'Restaurante', en: 'Restaurants' },
+    description: {
+      pt: 'Sites para restaurante, bistrô e café: cardápio, reserva de mesa e pedido para retirada.',
+      en: 'Websites for restaurants, bistros and cafés: menu, table booking and pickup orders.',
+    },
+  },
+  {
+    id: 'psicologia',
+    slug: { pt: 'psicologia', en: 'psychology' },
+    name: { pt: 'Psicologia', en: 'Psychology' },
+    description: {
+      pt: 'Sites para psicólogos e clínicas: apresentação, abordagem e agendamento.',
+      en: 'Websites for psychologists and clinics: about, approach and appointment booking.',
+    },
+  },
+  {
+    id: 'concessionaria',
+    slug: { pt: 'concessionarias', en: 'car-dealerships' },
+    name: { pt: 'Concessionária', en: 'Car dealerships' },
+    description: {
+      pt: 'Sites para concessionárias e lojas de veículos: estoque, fotos e contato.',
+      en: 'Websites for car dealerships: inventory, photos and contact.',
+    },
+  },
+  {
+    id: 'imoveis',
+    slug: { pt: 'imoveis-e-construcao', en: 'real-estate-and-construction' },
+    name: { pt: 'Imóveis e construção', en: 'Real estate & construction' },
+    description: {
+      pt: 'Sites para imobiliárias e construtoras: empreendimentos, plantas e contato.',
+      en: 'Websites for real estate agencies and builders: developments, floor plans and contact.',
+    },
+  },
+  {
+    id: 'servicos-locais',
+    slug: { pt: 'servicos-locais', en: 'local-services' },
+    name: { pt: 'Serviços locais', en: 'Local services' },
+    description: {
+      pt: 'Sites para negócios do bairro: serviços, preços, horários e WhatsApp.',
+      en: 'Websites for local businesses: services, prices, opening hours and WhatsApp.',
+    },
+  },
+  {
+    id: 'saude',
+    slug: { pt: 'saude-e-bem-estar', en: 'health-and-wellness' },
+    name: { pt: 'Saúde e bem-estar', en: 'Health & wellness' },
+    description: {
+      pt: 'Sites para clínicas, estúdios e profissionais de saúde: serviços e agendamento.',
+      en: 'Websites for clinics, studios and health professionals: services and booking.',
+    },
+  },
+  {
+    id: 'turismo',
+    slug: { pt: 'turismo-e-hospedagem', en: 'travel-and-hospitality' },
+    name: { pt: 'Turismo e hospedagem', en: 'Travel & hospitality' },
+    description: {
+      pt: 'Sites para pousadas, hotéis e passeios: quartos, fotos e reservas.',
+      en: 'Websites for inns, hotels and tours: rooms, photos and bookings.',
+    },
+  },
+  {
+    id: 'agro',
+    slug: { pt: 'agronegocio', en: 'agribusiness' },
+    name: { pt: 'Agronegócio', en: 'Agribusiness' },
+    description: {
+      pt: 'Sites para fazendas, cooperativas e empresas do agro: produtos e contato.',
+      en: 'Websites for farms, co-ops and agribusiness companies: products and contact.',
+    },
+  },
+  {
+    id: 'energia',
+    slug: { pt: 'energia', en: 'energy' },
+    name: { pt: 'Energia', en: 'Energy' },
+    description: {
+      pt: 'Sites para empresas de energia solar e elétrica: serviços e orçamento.',
+      en: 'Websites for solar and electrical energy companies: services and quotes.',
+    },
+  },
+]
+
 export type Demo = {
   name: string
+  /** `id` de um dos nichos acima. */
+  niche: string
+  /** Tipo de site, no card: "Site", "Landing page"... */
+  kind: Text
   /** Frase curta do card. */
   blurb: Text
   /** Print em public/demos/ (16:9, .webp). */
   image: string
   alt: Text
-  /** Endereço do site no ar. Sem ele, o card aparece sem o botão "Ver ao vivo". */
+  /** Data em que entrou na galeria (AAAA-MM-DD). Ordena "Mais recentes"; por 30 dias o card tem o selo "Novo". */
+  added: string
+  /** Endereço do site no ar. Sem ele, o card aparece sem o link "Ver ao vivo". */
   live?: string
-  /** Repositório público. Sem ele, o card aparece sem o botão "Código". */
+  /** Repositório público. Sem ele, o card aparece sem o link "Código". */
   repo?: string
-  stack: string[]
-  /** Com isto preenchido, o demo também aparece em Destaques, na página principal. */
-  highlight?: { problem: Text; result: Text }
 }
 
-export type Niche = {
-  /** Vira o endereço: /demos/<pt> e /en/demos/<en>. Só letras minúsculas, números e hífen. */
-  slug: Text
-  name: Text
-  description: Text
-  demos: Demo[]
-}
-
-/**
- * Vitrine de demos. Cada nicho vira uma página (/demos/<slug>), gerada a partir desta
- * lista, inclusive no HTML do build e no sitemap. Só entra o que já está no ar:
- * nada de nicho vazio nem de "em breve". Passo a passo em COMO-ADICIONAR-DEMO.md.
- */
-export const niches: Niche[] = [
+/** Sites de demonstração (dados fictícios). Cada um é um projeto separado, com repositório e deploy próprios. */
+export const demos: Demo[] = [
   {
-    slug: { pt: 'restaurantes', en: 'restaurants' },
-    name: { pt: 'Restaurantes', en: 'Restaurants' },
-    description: {
-      pt: 'Sites para restaurante, bistrô e café: cardápio, reserva de mesa e pedido para retirada.',
-      en: 'Websites for restaurants, bistros and cafés: menu, table booking and pickup orders.',
+    name: 'Casa Alecrim',
+    niche: 'restaurante',
+    kind: { pt: 'Site', en: 'Website' },
+    blurb: {
+      pt: 'Bistrô fictício com cardápio, reserva de mesa e pedido para retirada.',
+      en: 'A fictional bistro with a menu, table booking and pickup orders.',
     },
-    demos: [
-      {
-        name: 'Casa Alecrim',
-        blurb: {
-          pt: 'Bistrô fictício com cardápio, reserva de mesa e pedido para retirada.',
-          en: 'A fictional bistro with a menu, table booking and pickup orders.',
-        },
-        image: '/demos/casa-alecrim.webp',
-        alt: {
-          pt: 'Cardápio do site da Casa Alecrim, restaurante fictício: foto do prato, quadro de giz com preços e botões para montar o pedido',
-          en: 'Menu of the Casa Alecrim website, a fictional restaurant: dish photo, chalkboard with prices and buttons to build an order',
-        },
-        // PENDENTE: preencher depois do deploy do demo (etapa 4). Os botões só aparecem quando houver link.
-        // live: 'https://demo-restaurante.vercel.app',
-        // repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
-        stack: ['React', 'TypeScript', 'Vercel Functions', 'PostgreSQL'],
-        highlight: {
-          problem: {
-            pt: 'Restaurante que recebe reserva e pedido só por telefone e mensagem.',
-            en: 'A restaurant that takes bookings and orders only by phone and text.',
-          },
-          result: {
-            pt: 'Cardápio, reserva e pedido para retirada online, num modelo que se adapta a outro restaurante trocando um arquivo.',
-            en: 'Menu, bookings and pickup orders online, in a template that fits another restaurant by editing one file.',
-          },
-        },
-      },
-    ],
+    image: '/demos/casa-alecrim.webp',
+    alt: {
+      pt: 'Cardápio do site da Casa Alecrim, restaurante fictício: foto do prato, quadro de giz com preços e botões para montar o pedido',
+      en: 'Menu of the Casa Alecrim website, a fictional restaurant: dish photo, chalkboard with prices and buttons to build an order',
+    },
+    added: '2026-11-16',
+    // PENDENTE: preencher depois do deploy do demo (etapa 4). Os links só aparecem quando houver endereço.
+    // live: 'https://demo-restaurante.vercel.app',
+    // repo: 'https://github.com/pedro-augusto-xavier/demo-restaurante',
   },
 ]
+
+// Erro de digitação no nicho de um demo quebra o build, em vez de sumir com o demo da galeria.
+for (const demo of demos) {
+  if (!niches.some((n) => n.id === demo.niche)) throw new Error(`Demo "${demo.name}": nicho "${demo.niche}" não existe em niches`)
+}
+
+/** Nichos que já têm pelo menos um demo: só esses viram filtro e página. */
+export const activeNiches = niches.filter((n) => demos.some((d) => d.niche === n.id))

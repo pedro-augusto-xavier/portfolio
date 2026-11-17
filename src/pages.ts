@@ -1,9 +1,9 @@
-import { niches, type Niche } from './config'
+import { activeNiches, demos, type Niche } from './config'
 import { dictionaries, langFromPath, langPath, type Lang } from './i18n'
 
 // As páginas do site saem daqui: o App escolhe o que mostrar, e o plugin
-// seo-pages (vite.config.ts) gera o HTML de cada uma e o sitemap. Um nicho novo
-// em `niches` (src/config.ts) vira página nos dois idiomas sem mexer aqui.
+// seo-pages (vite.config.ts) gera o HTML de cada uma e o sitemap. Um nicho com o
+// primeiro demo em `demos` (src/config.ts) vira página nos dois idiomas sem mexer aqui.
 
 export type Route = { kind: 'home' } | { kind: 'demos' } | { kind: 'niche'; niche: Niche }
 
@@ -20,9 +20,9 @@ export function routeFromPath(pathname: string): { lang: Lang; route: Route } {
   const lang = langFromPath(pathname)
   const parts = pathname.split('/').filter(Boolean)
   if (parts[0] === 'en') parts.shift()
-  if (parts[0] !== 'demos' || niches.length === 0) return { lang, route: { kind: 'home' } }
+  if (parts[0] !== 'demos' || demos.length === 0) return { lang, route: { kind: 'home' } }
   if (!parts[1]) return { lang, route: { kind: 'demos' } }
-  const niche = niches.find((n) => n.slug[lang] === parts[1])
+  const niche = activeNiches.find((n) => n.slug[lang] === parts[1])
   return { lang, route: niche ? { kind: 'niche', niche } : { kind: 'demos' } }
 }
 
@@ -36,9 +36,9 @@ export function pageMeta(lang: Lang, route: Route): { title: string; description
   }
 }
 
-/** Todas as rotas que existem (a de demos só quando há algum nicho). */
+/** Todas as rotas que existem: a galeria só quando há algum demo, e um nicho só quando tem demo. */
 export const routes: Route[] = [
   { kind: 'home' },
-  ...(niches.length ? [{ kind: 'demos' } as Route] : []),
-  ...niches.map((niche): Route => ({ kind: 'niche', niche })),
+  ...(demos.length ? [{ kind: 'demos' } as Route] : []),
+  ...activeNiches.map((niche): Route => ({ kind: 'niche', niche })),
 ]

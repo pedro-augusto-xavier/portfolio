@@ -5,6 +5,10 @@ import react from '@vitejs/plugin-react'
 import { build, defineConfig, loadEnv, type Plugin } from 'vite'
 import seo from './src/seo.json' with { type: 'json' }
 
+// Data do build (AAAA-MM-DD), igual no HTML gerado e no JavaScript do navegador: decide o selo
+// "Novo" da galeria de demos sem o HTML do build e a página no navegador discordarem.
+const constantes = { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) }
+
 type Locale = keyof typeof seo
 const locales = Object.keys(seo) as Locale[]
 
@@ -63,6 +67,7 @@ async function serverEntry(root: string): Promise<ServerEntry> {
     root,
     logLevel: 'warn',
     plugins: [react()],
+    define: constantes,
     build: { ssr: 'src/entry-server.tsx', outDir: ssrDir, emptyOutDir: true },
   })
   const entry = await import(pathToFileURL(resolve(ssrDir, 'entry-server.js')).href)
@@ -133,5 +138,5 @@ export default defineConfig(({ mode }) => {
   if (!site || site.includes('seu-dominio')) {
     console.warn('\n[seo] VITE_SITE_URL ainda não é o domínio real. Ajuste o arquivo .env antes de publicar.\n')
   }
-  return { plugins: [react(), seoPages(site)] }
+  return { plugins: [react(), seoPages(site)], define: constantes }
 })

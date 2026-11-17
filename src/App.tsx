@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Bot } from './Bot'
-import { contact, niches, projectLinks, type Demo } from './config'
+import { activeNiches, contact, demos, niches, projectLinks, type Demo } from './config'
 import { Icon, type IconName } from './Icon'
 import { dictionaries, htmlLang, langPath, type Dict, type Lang } from './i18n'
 import { pageMeta, pathFor, routeFromPath, type Route } from './pages'
@@ -238,18 +238,17 @@ type ProjectProps = {
   t: Dict
   onZoom: (image: Zoomed) => void
   index: string
-  copy: { title: string; kind: string; problem: string; result: string; body: string; note?: string; alt: string }
+  copy: { status: string; title: string; kind: string; problem: string; result: string; body: string; note?: string; alt: string }
   image: string
   stack: string[]
   repo?: string
   site?: string
-  /** Demonstração com dados fictícios: rótulo próprio e botão "Ver ao vivo". */
-  demo?: boolean
 }
 
-function Project({ t, onZoom, index, copy, image, stack, repo, site, demo }: ProjectProps) {
+// Trabalho de cliente real (os demos ficam na galeria, em /demos/).
+function Project({ t, onZoom, index, copy, image, stack, repo, site }: ProjectProps) {
   return (
-    <article className={`card project${demo ? ' project-demo' : ''}`} data-reveal>
+    <article className="card project" data-reveal>
       <button
         type="button"
         className="project-image"
@@ -262,11 +261,12 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site, demo }: Pro
         </span>
       </button>
       <div className="project-text">
-        <p className="project-index" aria-hidden="true">
-          {index}
+        <p className="project-index">
+          <span aria-hidden="true">{index}</span>
+          <span className="status status-current">{copy.status}</span>
         </p>
         <h3>{copy.title}</h3>
-        <p className={demo ? 'project-kind accent' : 'project-kind'}>{copy.kind}</p>
+        <p className="project-kind">{copy.kind}</p>
         <dl className="project-case">
           <div>
             <dt>{t.work.problem}</dt>
@@ -284,7 +284,7 @@ function Project({ t, onZoom, index, copy, image, stack, repo, site, demo }: Pro
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <ProjectLinks t={t} repo={repo} site={site} siteLabel={demo ? t.work.live : t.work.site} />
+        <ProjectLinks t={t} repo={repo} site={site} siteLabel={t.work.site} />
       </div>
     </article>
   )
@@ -311,69 +311,145 @@ function ProjectLinks({ t, repo, site, siteLabel }: { t: Dict; repo?: string; si
   )
 }
 
-function DemoCard({ t, lang, demo, level }: { t: Dict; lang: Lang; demo: Demo; level: 2 | 3 }) {
-  const Heading = level === 2 ? 'h2' : 'h3'
+/* ============================== Galeria de demos (/demos/ e /demos/<nicho>/) ============================== */
+
+const nichePorId = new Map(niches.map((n) => [n.id, n]))
+
+/** Texto para busca: minúsculas e sem acento ("Imóveis" acha "imoveis"). */
+const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** Dias entre duas datas AAAA-MM-DD. */
+const diasEntre = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 86_400_000)
+
+/** Selo "Novo": até 30 dias depois de entrar na galeria, contados da data do build. */
+const eNovo = (demo: Demo) => diasEntre(demo.added, __BUILD_DATE__) <= 30
+
+type Ordem = 'recentes' | 'nome'
+
+function SiteCard({ t, lang, demo }: { t: Dict; lang: Lang; demo: Demo }) {
+  const niche = nichePorId.get(demo.niche)!
+  const imagem = (
+    <div className="site-card__imagem">
+      <img src={demo.image} alt={demo.alt[lang]} loading="lazy" decoding="async" />
+      {eNovo(demo) && <span className="site-card__selo">{t.demos.isNew}</span>}
+    </div>
+  )
   return (
-    <li className="card project demo-card" data-reveal>
-      <div className="project-image">
-        <img src={demo.image} alt={demo.alt[lang]} loading="lazy" decoding="async" />
-      </div>
-      <div className="project-text">
-        <Heading>{demo.name}</Heading>
-        <p className="project-kind">{demo.blurb[lang]}</p>
-        <ul className="tags">
-          {demo.stack.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <ProjectLinks t={t} repo={demo.repo} site={demo.live} siteLabel={t.work.live} />
+    <li className="site-card" data-reveal>
+      {demo.live ? (
+        <a href={demo.live} className="site-card__abrir" target="_blank" rel="noopener noreferrer">
+          {imagem}
+          <span className="sr-only">
+            {demo.name}: {t.work.live} {t.a11y.newTab}
+          </span>
+        </a>
+      ) : (
+        imagem
+      )}
+      <div className="site-card__texto">
+        <div>
+          <h2 className="site-card__nome">{demo.name}</h2>
+          <p className="site-card__tipo">
+            {demo.kind[lang]} · {niche.name[lang]}
+          </p>
+          <p className="site-card__frase">{demo.blurb[lang]}</p>
+        </div>
+        {(demo.live || demo.repo) && (
+          <p className="site-card__acoes">
+            {demo.repo && (
+              <External href={demo.repo} className="round" label={`${t.work.code}: ${demo.name}`} t={t}>
+                <Icon name="github" />
+              </External>
+            )}
+            {demo.live && (
+              <External href={demo.live} className="round" label={`${t.work.live}: ${demo.name}`} t={t}>
+                <Icon name="out" />
+              </External>
+            )}
+          </p>
+        )}
       </div>
     </li>
   )
 }
 
-// /demos lista todos os nichos; /demos/<nicho> mostra só um, para mandar direto ao cliente.
+/**
+ * Galeria: grade de sites de demonstração com filtro por nicho, busca e ordenação.
+ * Os filtros são links para as páginas de nicho (/demos/restaurantes/ etc.): cada um é um link
+ * que dá para mandar a um cliente e funciona sem JavaScript. Busca e ordem agem dentro do filtro.
+ */
 function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
   const niche = route.kind === 'niche' ? route.niche : null
+  const [busca, setBusca] = useState('')
+  const [ordem, setOrdem] = useState<Ordem>('recentes')
   const message = niche ? t.demos.whatsappNiche.replace('{nicho}', niche.name[lang]) : t.demos.whatsappAll
+
+  const termo = semAcento(busca.trim())
+  const lista = demos
+    .filter((d) => !niche || d.niche === niche.id)
+    .filter((d) => {
+      if (!termo) return true
+      const n = nichePorId.get(d.niche)!
+      return semAcento(`${d.name} ${n.name[lang]} ${d.kind[lang]} ${d.blurb[lang]}`).includes(termo)
+    })
+    .sort((a, b) => (ordem === 'nome' ? a.name.localeCompare(b.name, lang) : b.added.localeCompare(a.added)))
+
+  const filtros: [string, string, boolean][] = [
+    [t.demos.allFilter, pathFor(lang, { kind: 'demos' }), !niche],
+    ...activeNiches.map((n): [string, string, boolean] => [n.name[lang], pathFor(lang, { kind: 'niche', niche: n }), niche?.id === n.id]),
+  ]
+
   return (
     <main id="conteudo" className="section demos-page">
       <p className="demos-back">
-        <a href={niche ? pathFor(lang, { kind: 'demos' }) : langPath[lang]}>
+        <a href={langPath[lang]}>
           <Icon name="back" />
-          {niche ? t.demos.all : t.demos.back}
+          {t.demos.back}
         </a>
       </p>
-      <header className="section-head" data-reveal>
+      <header className="galeria-cabeca" data-reveal>
         <h1>{niche ? niche.name[lang] : t.demos.heading}</h1>
         <p>{niche ? niche.description[lang] : t.demos.lead}</p>
       </header>
 
-      {niche ? (
-        <ul className="demo-grid">
-          {niche.demos.map((demo) => (
-            <DemoCard key={demo.name} t={t} lang={lang} demo={demo} level={2} />
+      <div className="galeria-barra" data-reveal>
+        <nav aria-label={t.demos.filters}>
+          <ul className="filtros">
+            {filtros.map(([nome, href, atual]) => (
+              <li key={href}>
+                <a href={href} className="filtro" aria-current={atual ? 'page' : undefined}>
+                  {nome}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="galeria-ferramentas">
+          <label className="busca">
+            <Icon name="search" />
+            <span className="sr-only">{t.demos.search}</span>
+            <input type="search" name="busca" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={t.demos.search} maxLength={60} />
+          </label>
+          <label className="ordem">
+            <span className="sr-only">{t.demos.sort}</span>
+            <select name="ordem" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordem)}>
+              <option value="recentes">{t.demos.sortRecent}</option>
+              <option value="nome">{t.demos.sortName}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {lista.length ? (
+        <ul className="galeria-grade">
+          {lista.map((demo) => (
+            <SiteCard key={demo.name} t={t} lang={lang} demo={demo} />
           ))}
         </ul>
       ) : (
-        niches.map((item) => (
-          <section key={item.slug.pt} className="demos-niche" aria-labelledby={`nicho-${item.slug[lang]}`}>
-            <div className="demos-niche-head" data-reveal>
-              <h2 id={`nicho-${item.slug[lang]}`}>
-                <a href={pathFor(lang, { kind: 'niche', niche: item })}>
-                  {item.name[lang]}
-                  <Icon name="send" />
-                </a>
-              </h2>
-              <p>{item.description[lang]}</p>
-            </div>
-            <ul className="demo-grid">
-              {item.demos.map((demo) => (
-                <DemoCard key={demo.name} t={t} lang={lang} demo={demo} level={3} />
-              ))}
-            </ul>
-          </section>
-        ))
+        <p className="galeria-vazia" role="status">
+          {t.demos.empty}
+        </p>
       )}
 
       <aside className="card demos-cta" aria-labelledby="demos-cta" data-reveal>
@@ -390,9 +466,6 @@ function DemosMain({ t, lang, route }: { t: Dict; lang: Lang; route: Route }) {
 }
 
 const sectionIds = ['inicio', 'sobre', 'tecnologias', 'projetos', 'servicos', 'contato']
-
-// Demos com `highlight` entram nos Destaques, depois dos trabalhos de clientes.
-const featuredDemos = niches.flatMap((niche) => niche.demos).filter((demo) => demo.highlight)
 
 const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
 
@@ -704,35 +777,15 @@ export default function App({ initialPath }: { initialPath: string }) {
                 stack={['Python', 'FastAPI', 'PostgreSQL', 'React']}
                 repo={projectLinks.casaRepo}
               />
-              {featuredDemos.map((demo, i) => (
-                <Project
-                  key={demo.name}
-                  t={t}
-                  onZoom={setZoomed}
-                  index={String(i + 3).padStart(2, '0')}
-                  copy={{
-                    title: demo.name,
-                    kind: t.work.demo,
-                    problem: demo.highlight!.problem[lang],
-                    result: demo.highlight!.result[lang],
-                    body: demo.blurb[lang],
-                    alt: demo.alt[lang],
-                  }}
-                  image={demo.image}
-                  stack={demo.stack}
-                  repo={demo.repo}
-                  site={demo.live}
-                  demo
-                />
-              ))}
             </div>
-            {niches.length > 0 && (
-              <p className="projects-more" data-reveal>
+            {demos.length > 0 && (
+              <div className="projects-more" data-reveal>
+                <p className="note">{t.work.allNote}</p>
                 <a href={pathFor(lang, { kind: 'demos' })} className="button button-big">
                   {t.work.all}
                   <Icon name="send" />
                 </a>
-              </p>
+              </div>
             )}
           </section>
 

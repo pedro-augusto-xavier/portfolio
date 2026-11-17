@@ -1,10 +1,16 @@
 # Como adicionar um demo ou um nicho novo
 
-Os demos ficam na lista `niches`, em `src/config.ts`. As páginas `/demos/`, `/demos/<nicho>/` e as versões em
-inglês (`/en/...`) saem dessa lista, inclusive o HTML do build e o `sitemap.xml`. Não é preciso mexer em
-`App.tsx`, `pages.ts` nem `vite.config.ts`.
+A galeria de demos (`/demos/`) e as páginas de cada nicho (`/demos/<nicho>/`, que são os filtros da galeria)
+saem de duas listas em `src/config.ts`: `niches` (os 10 tipos de negócio, na ordem dos filtros) e `demos` (os
+sites). O HTML do build, as versões em inglês (`/en/...`) e o `sitemap.xml` acompanham sozinhos. Não é preciso
+mexer em `App.tsx`, `pages.ts` nem `vite.config.ts`.
 
-Regra: só entra o que já está no ar. Nada de nicho vazio nem de card "em breve".
+Regras:
+
+- Só entra o que já está no ar. Um nicho só vira filtro e página quando tem pelo menos um demo; nada de
+  filtro vazio nem de card "em breve".
+- Trabalho de cliente real (no ar, com cliente de verdade) **não** vai para a galeria: fica na seção
+  "Projetos de clientes" da página principal.
 
 ## 1. Criar o site do demo (projeto separado)
 
@@ -32,41 +38,34 @@ O demo foi feito para mostrar, não para a rotina de um restaurante. Antes de en
 
 ## 2. Tirar o print
 
-- Abra o demo no ar, em tela de desktop 1440 × 810, e escolha um quadro que mostre o site de verdade
-  (não uma tela vazia). O card de Destaques pode cortar o print em faixa (21:9), então deixe o assunto
-  no meio do quadro.
-- Salve como `.webp` (qualidade ~78) em `public/demos/<nome-do-demo>.webp`.
+- Abra o demo no ar, em tela de desktop 1440 × 810 (proporção 16:9, a mesma do card da galeria), e
+  escolha um quadro que mostre o site de verdade (não uma tela vazia), sem a faixa de demonstração.
+- Salve como `.webp` (qualidade ~80) em `public/demos/<nome-do-demo>.webp`.
 - Nada de dado real de cliente no print.
 
 ## 3. Adicionar à lista
 
-Em `src/config.ts`, dentro de `niches`:
-
-- **Demo num nicho que já existe:** acrescente um item em `demos` do nicho.
-- **Nicho novo:** acrescente um item em `niches` com o primeiro demo dentro.
+Em `src/config.ts`, acrescente um item em `demos`:
 
 ```ts
 {
-  slug: { pt: 'lojas', en: 'shops' },            // vira /demos/lojas/ e /en/demos/shops/
-  name: { pt: 'Lojas', en: 'Shops' },
-  description: { pt: 'Sites para loja: ...', en: 'Websites for shops: ...' },
-  demos: [
-    {
-      name: 'Nome do demo',
-      blurb: { pt: 'Frase curta do card.', en: 'Short card sentence.' },
-      image: '/demos/nome-do-demo.webp',
-      alt: { pt: 'O que o print mostra', en: 'What the screenshot shows' },
-      live: 'https://...',                         // sem link, o botão "Ver ao vivo" não aparece
-      repo: 'https://github.com/pedro-augusto-xavier/...', // idem para "Código"
-      stack: ['React', 'TypeScript'],
-      // Opcional: com isto, o demo também aparece em Destaques na página principal.
-      // highlight: { problem: { pt, en }, result: { pt, en } },
-    },
-  ],
+  name: 'Nome do demo',
+  niche: 'psicologia',                             // `id` de um item de `niches`
+  kind: { pt: 'Site', en: 'Website' },             // ou { pt: 'Landing page', en: 'Landing page' }
+  blurb: { pt: 'Frase curta do card.', en: 'Short card sentence.' },
+  image: '/demos/nome-do-demo.webp',
+  alt: { pt: 'O que o print mostra', en: 'What the screenshot shows' },
+  added: '2026-12-01',                             // dia em que entrou: ordena e dá o selo "Novo" por 30 dias
+  live: 'https://...',                             // sem link, o card não abre o site
+  repo: 'https://github.com/pedro-augusto-xavier/...', // idem para o ícone de código
 },
 ```
 
-- `slug`: só letras minúsculas, números e hífen, sem acento.
+- Se for o **primeiro demo do nicho**, o filtro e a página `/demos/<slug>/` aparecem sozinhos. Revise a
+  `description` do nicho em `niches` (as dos nichos sem demo ainda são um rascunho).
+- **Nicho que não está na lista** (ex.: Lojas): acrescente um item em `niches`, na posição em que o filtro
+  deve aparecer, com `id`, `slug` (só letras minúsculas, números e hífen, sem acento), `name` e `description`.
+- Erro de digitação no `niche` de um demo quebra o build (de propósito, para o demo não sumir calado).
 - Textos sem aspas duplas nem `<` no nome e na descrição do nicho (eles entram no título da página).
 - Nada de número, cliente ou resultado inventado.
 
@@ -78,5 +77,6 @@ npm run preview
 ```
 
 - Abra `/demos/`, `/demos/<slug>/` e `/en/demos/<slug>/` no celular e no desktop, nos dois temas.
-- Confira se "Ver ao vivo" abre o demo e se o botão do WhatsApp cita o nicho.
+- Confira se o filtro do nicho aparece, se o card abre o demo, se a busca acha o demo pelo nome e pelo
+  nicho, e se o botão do WhatsApp cita o nicho.
 - Commit e push na `main` publicam o portfólio.
