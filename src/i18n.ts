@@ -33,7 +33,7 @@ const pt = {
     heading: 'Sobre mim',
     intro: ['Olá, eu sou o ', 'Pedro', ' — faço sites, sistemas e suporte de TI em Nova Friburgo e região.'],
     paragraphs: [
-      'Atualmente sou estagiário de desenvolvimento de sistemas na Styllus Semijoias. Sou do suporte de TI e também trabalho no site e nos sistemas internos. Crio scripts escaláveis com Python, JavaScript e PHP. Meu foco está em backend, com Python, FastAPI e PostgreSQL. Fora do estágio, faço freelas de desenvolvimento para empresas e instituições, principalmente com Python, TypeScript, React, FastAPI, Fastify e PostgreSQL.',
+      'Atualmente sou estagiário de desenvolvimento de sistemas na Styllus Semijoias. Desenvolvo funcionalidades e scripts em Python, JavaScript e PHP para o site e os sistemas internos, e também faço suporte de TI. Meu foco está em backend, com Python, FastAPI e PostgreSQL. Fora do estágio, faço freelas de desenvolvimento para empresas e instituições, principalmente com Python, TypeScript, React, FastAPI, Fastify e PostgreSQL.',
       'Eu faço graduação em Sistemas de Informação no CEFET/RJ. Aprendi por conta própria Python, PostgreSQL e HTML — desenvolvendo projetos para empresas. Gosto de fazer sistemas que se encaixam no jeito que as pessoas já trabalham.',
     ],
     quote: '✨ Mais do que código que funciona, quero criar coisas que as pessoas gostem de usar.',
@@ -298,7 +298,7 @@ const en: Dict = {
     heading: 'About me',
     intro: ["Hi, I'm ", 'Pedro', ' — I build websites and systems and do IT support in and around Nova Friburgo, Brazil.'],
     paragraphs: [
-      "I'm currently a systems development intern at Styllus Semijoias. I'm part of IT support and I also work on the website and the internal systems. I write scalable scripts in Python, JavaScript and PHP. My focus is on backend, with Python, FastAPI and PostgreSQL. Outside the internship I take freelance development work for companies and institutions, mostly with Python, TypeScript, React, FastAPI, Fastify and PostgreSQL.",
+      "I'm currently a systems development intern at Styllus Semijoias. I build features and scripts in Python, JavaScript and PHP for the website and the internal systems, and I also do IT support. My focus is on backend, with Python, FastAPI and PostgreSQL. Outside the internship I take freelance development work for companies and institutions, mostly with Python, TypeScript, React, FastAPI, Fastify and PostgreSQL.",
       "I'm doing a degree in Information Systems at CEFET/RJ. I taught myself Python, PostgreSQL and HTML — building projects for companies. I like building systems that fit the way people already work.",
     ],
     quote: '✨ I want more than code that works: I want to build things people enjoy using.',
