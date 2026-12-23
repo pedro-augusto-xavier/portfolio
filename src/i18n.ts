@@ -106,8 +106,8 @@ const pt = {
       title: 'Empório Gigi Prado',
       kind: 'Site e sistema de reservas para um restaurante em Mury, Nova Friburgo.',
       problem: 'Reservas dependiam de ligação e mensagem.',
-      result: 'Reservas online sem precisar de ligação: o cliente vê os horários com lugar, recebe o código na hora e a dona é avisada no WhatsApp.',
-      body: 'Fiz o site e a API por trás dele. O cliente escolhe o dia e o número de pessoas, vê só os horários com lugar e recebe o código da reserva na hora. A dona cozinha e não tem tempo de ficar olhando um painel, então a reserva se confirma sozinha e chega no WhatsApp dela. O cardápio segue a ordem do impresso e tem busca que ignora acentos.',
+      result: 'Reservas online sem precisar de ligação: o cliente vê os horários com lugar, recebe o código na hora e a equipe acompanha tudo num painel.',
+      body: 'Fiz o site e a API por trás dele. O cliente escolhe o dia e o número de pessoas, vê só os horários com lugar e recebe o código da reserva na hora. A reserva se confirma sozinha, e a equipe acompanha as do dia num painel feito para o celular. O cardápio segue a ordem do impresso e tem busca que ignora acentos.',
       alt: 'Página inicial do site do Empório Gigi Prado',
     },
     casa: {
@@ -376,8 +376,8 @@ const en: Dict = {
       title: 'Empório Gigi Prado',
       kind: 'Website and booking system for a restaurant in Mury, Nova Friburgo.',
       problem: 'Bookings depended on phone calls and messages.',
-      result: 'Online bookings with no phone call: guests see the open time slots, get a code right away, and the owner is notified on WhatsApp.',
-      body: 'I built the site and the API behind it. Guests pick a day and party size, see only the times that still have a table, and get a booking code right away. The owner is the cook and has no time to watch a dashboard, so bookings confirm themselves and land on her WhatsApp. The menu follows the printed one and has a search that ignores accents.',
+      result: 'Online bookings with no phone call: guests see the open time slots, get a code right away, and the staff follows everything on a dashboard.',
+      body: 'I built the site and the API behind it. Guests pick a day and party size, see only the times that still have a table, and get a booking code right away. Bookings confirm themselves, and the staff follows the day\'s reservations on a dashboard made for phones. The menu follows the printed one and has a search that ignores accents.',
       alt: 'Home page of the Empório Gigi Prado website',
     },
     casa: {
