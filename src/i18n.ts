@@ -21,7 +21,7 @@ const pt = {
   hero: {
     greeting: 'whoami',
     title: 'Pedro Xavier',
-    roles: ['desenvolvedor full stack', 'estudante de Sistemas de Informação', 'estagiário de TI', 'desenvolvedor freelancer'],
+    roles: ['desenvolvedor full stack', 'estudante de Sistemas de Informação', 'estagiário de desenvolvimento', 'desenvolvedor freelancer'],
     lead: 'Transformo problemas do dia a dia em sites e sistemas.',
     primary: 'Ver projetos',
     secondary: 'Entrar em contato',
@@ -33,13 +33,13 @@ const pt = {
     heading: 'Sobre mim',
     intro: ['Olá, eu sou o ', 'Pedro', ' — faço sites, sistemas e suporte de TI em Nova Friburgo e região.'],
     paragraphs: [
-      'Atualmente sou estagiário de TI na Styllus Semijoias. Sou do suporte de TI e também trabalho no site e nos sistemas internos. Crio scripts escaláveis com Python, JavaScript e PHP. Meu foco está em backend, com Python, FastAPI e PostgreSQL. Fora do estágio, faço freelas de desenvolvimento para empresas e instituições, principalmente com Python, TypeScript, React, FastAPI, Fastify e PostgreSQL.',
+      'Atualmente sou estagiário de desenvolvimento de sistemas na Styllus Semijoias. Sou do suporte de TI e também trabalho no site e nos sistemas internos. Crio scripts escaláveis com Python, JavaScript e PHP. Meu foco está em backend, com Python, FastAPI e PostgreSQL. Fora do estágio, faço freelas de desenvolvimento para empresas e instituições, principalmente com Python, TypeScript, React, FastAPI, Fastify e PostgreSQL.',
       'Eu faço graduação em Sistemas de Informação no CEFET/RJ. Aprendi por conta própria Python, PostgreSQL e HTML — desenvolvendo projetos para empresas. Gosto de fazer sistemas que se encaixam no jeito que as pessoas já trabalham.',
     ],
     quote: '✨ Mais do que código que funciona, quero criar coisas que as pessoas gostem de usar.',
     code: [
       { key: 'cidade', value: ['Nova Friburgo, RJ'] },
-      { key: 'trabalho', value: ['Estagiário de TI na Styllus Semijoias'] },
+      { key: 'trabalho', value: ['Estagiário de Desenvolvimento de Sistemas na Styllus Semijoias'] },
       { key: 'estudo', value: ['Sistemas de Informação, CEFET/RJ'] },
       { key: 'idiomas', value: ['português', 'inglês avançado'] },
       { key: 'aberto', value: ['vagas remotas', 'projetos freelance'] },
@@ -48,7 +48,7 @@ const pt = {
       { icon: 'study', title: 'Sistemas de Informação', place: 'CEFET/RJ', detail: 'Desde 2026' },
       {
         icon: 'work',
-        title: 'Estagiário de TI',
+        title: 'Estagiário de Desenvolvimento de Sistemas',
         place: 'Styllus Semijoias',
         detail: 'Desde maio de 2026. Suporte e desenvolvimento do site e dos sistemas internos.',
       },
@@ -184,7 +184,7 @@ const pt = {
       {
         q: 'Quem é o Pedro?',
         keywords: ['quem'],
-        a: 'Pedro Augusto Xavier é desenvolvedor full stack em Nova Friburgo, RJ. É estagiário de TI na Styllus Semijoias desde maio de 2026, faz freelas de desenvolvimento e estuda Sistemas de Informação no CEFET/RJ.',
+        a: 'Pedro Augusto Xavier é desenvolvedor full stack em Nova Friburgo, RJ. É estagiário de desenvolvimento de sistemas na Styllus Semijoias desde maio de 2026, faz freelas de desenvolvimento e estuda Sistemas de Informação no CEFET/RJ.',
         action: '',
       },
       {
@@ -286,7 +286,7 @@ const en: Dict = {
   hero: {
     greeting: 'whoami',
     title: 'Pedro Xavier',
-    roles: ['full stack developer', 'Information Systems student', 'IT intern', 'freelance developer'],
+    roles: ['full stack developer', 'Information Systems student', 'systems development intern', 'freelance developer'],
     lead: 'I turn everyday problems into websites and systems.',
     primary: 'See my work',
     secondary: 'Get in touch',
@@ -298,13 +298,13 @@ const en: Dict = {
     heading: 'About me',
     intro: ["Hi, I'm ", 'Pedro', ' — I build websites and systems and do IT support in and around Nova Friburgo, Brazil.'],
     paragraphs: [
-      "I'm currently an IT intern at Styllus Semijoias. I'm part of IT support and I also work on the website and the internal systems. I write scalable scripts in Python, JavaScript and PHP. My focus is on backend, with Python, FastAPI and PostgreSQL. Outside the internship I take freelance development work for companies and institutions, mostly with Python, TypeScript, React, FastAPI, Fastify and PostgreSQL.",
+      "I'm currently a systems development intern at Styllus Semijoias. I'm part of IT support and I also work on the website and the internal systems. I write scalable scripts in Python, JavaScript and PHP. My focus is on backend, with Python, FastAPI and PostgreSQL. Outside the internship I take freelance development work for companies and institutions, mostly with Python, TypeScript, React, FastAPI, Fastify and PostgreSQL.",
       "I'm doing a degree in Information Systems at CEFET/RJ. I taught myself Python, PostgreSQL and HTML — building projects for companies. I like building systems that fit the way people already work.",
     ],
     quote: '✨ I want more than code that works: I want to build things people enjoy using.',
     code: [
       { key: 'city', value: ['Nova Friburgo, Brazil'] },
-      { key: 'work', value: ['IT intern at Styllus Semijoias'] },
+      { key: 'work', value: ['Systems development intern at Styllus Semijoias'] },
       { key: 'studies', value: ['Information Systems, CEFET/RJ'] },
       { key: 'languages', value: ['Portuguese', 'advanced English'] },
       { key: 'openTo', value: ['remote roles', 'freelance projects'] },
@@ -313,7 +313,7 @@ const en: Dict = {
       { icon: 'study', title: 'Information Systems', place: 'CEFET/RJ', detail: 'Since 2026' },
       {
         icon: 'work',
-        title: 'IT intern',
+        title: 'systems development intern',
         place: 'Styllus Semijoias',
         detail: 'Since May 2026. Support and development of the website and internal systems.',
       },
@@ -454,7 +454,7 @@ const en: Dict = {
       {
         q: 'Who is Pedro?',
         keywords: ['who'],
-        a: 'Pedro Augusto Xavier is a full stack developer in Nova Friburgo, Brazil. He has been an IT intern at Styllus Semijoias since May 2026, takes freelance development work and studies Information Systems at CEFET/RJ.',
+        a: 'Pedro Augusto Xavier is a full stack developer in Nova Friburgo, Brazil. He has been a systems development intern at Styllus Semijoias since May 2026, takes freelance development work and studies Information Systems at CEFET/RJ.',
         action: '',
       },
       {
